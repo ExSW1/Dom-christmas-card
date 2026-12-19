@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  :root { --pw: min(90vw, 440px, calc((100dvh - 110px) / 1.5)); }
+  @media (min-aspect-ratio: 1/1) {
+    :root { --pw: min(44vw, 440px, calc((100dvh - 80px) / 1.5)); }
+  }
+  body {
+    font-family: "Patrick Hand", "Comic Sans MS", cursive;
+    background: radial-gradient(ellipse at top, #1d4a36 0%, #0c2419 70%, #07170f 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100dvh; overflow: hidden; color: #2b2b2b;
+    -webkit-tap-highlight-color: transparent; user-select: none;
+    padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
+  }
+
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .flake { position: absolute; top: -10px; color: #fff; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) translateX(var(--drift)) rotate(360deg); } }
+
+  /* The card: one page wide when upright, two pages wide (an open spread) when sideways */
+  .card {
+    position: relative; z-index: 1;
+    width: var(--pw); height: calc(var(--pw) * 1.5);
+    perspective: 2400px;
+  }
+  .sheet {
+    position: absolute; top: 0; left: 0;
+    width: var(--pw); height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 1s cubic-bezier(.645,.045,.355,1);
+  }
+  .sheet.flipped { transform: rotateY(-180deg); }
+
+  /* Upright: the cover turns away and hides; the last sheet turns over in place */
+  @media not all and (min-aspect-ratio: 1/1) {
+    .s1.flipped.settled { visibility: hidden; }
+    .s2 { transform-origin: center center; }
+  }
+  /* Sideways / desktop: pages sit on the right half and turn over the spine */
+  @media (min-aspect-ratio: 1/1) {
+    .card { width: calc(var(--pw) * 2); }
+    .sheet { left: 50%; }
+  }
+
+  .face {
+    position: absolute; inset: 0;
+    container-type: size;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0,0,0,.55);
+    background:
+      radial-gradient(circle at 12% 18%, rgba(120,150,200,.25) 0 1.5px, transparent 2px) 0 0 / 37px 41px,
+      radial-gradient(circle at 70% 60%, rgba(120,150,200,.2) 0 1px, transparent 1.5px) 0 0 / 23px 29px,
+      linear-gradient(to bottom, #ffffff 0%, #fbfcfe 55%, #e3ecf7 100%);
+  }
+  .back-face { transform: rotateY(180deg); }
+  .face svg { width: 100%; height: 100%; display: block; }
+
+  .sheet .face::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to right, rgba(0,0,0,.18), transparent 45%);
+    opacity: 0; transition: opacity 1s;
+  }
+  .sheet.turning .face::after { opacity: 1; }
+
+  /* Front */
+  .front { display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+           padding: 9% 4%; }
+  .letter {
+    font-family: "Amatic SC", cursive; font-weight: 400; color: #2b2b2b;
+    font-size: 15cqw; letter-spacing: .08em; line-height: 1;
+  }
+  .front svg { flex: 1 1 0; width: 100%; height: 0; min-height: 0; }
+
+  /* Inside message */
+  .inside { display: flex; flex-direction: column; padding: 7% 7% 4%; }
+  .inside h2 {
+    font-family: "Amatic SC", cursive; font-weight: 700; text-align: center;
+    font-size: 11.5cqw; letter-spacing: .06em; line-height: 1; color: #2b2b2b;
+  }
+  .face .sprig { display: block; width: 31cqw; height: 11cqw; margin: 1.5cqw auto 2.5cqw; }
+  .text { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .text p { font-size: max(4.9cqw, 12.5px); line-height: 1.45; text-align: center; margin-bottom: .75em; }
+  .sign {
+    font-family: "Amatic SC", cursive; font-weight: 700; font-size: 7.6cqw; letter-spacing: .05em;
+    text-align: center; color: #b3263a; margin-top: .3em; line-height: 1.1;
+  }
+
+  .controls {
+    position: relative; z-index: 1; margin-top: 14px;
+    display: flex; align-items: center; gap: 12px;
+    color: #f4ecd8; font-family: "Amatic SC", cursive; font-weight: 700; font-size: 1.2rem; letter-spacing: .05em;
+  }
+  .controls button {
+    background: #fff; border: none; color: #2b2b2b;
+    width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; line-height: 1; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,.4); transition: opacity .2s, transform .1s;
+  }
+  .controls button:active { transform: scale(.94); }
+  .controls button:disabled { opacity: .3; cursor: default; }
+  .hint { position: relative; z-index: 1; color: rgba(244,236,216,.6); font-size: .95rem; margin-top: 6px; }
+  @media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+    :root { --pw: min(44vw, calc((100dvh - 56px) / 1.5)); }
+    .controls { margin-top: 6px; } .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow"></div>
+
+<div class="card" id="card">
+
+  <!-- SHEET 1: front = bells cover, back = blank inside of the cover -->
+  <div class="sheet s1">
+    <div class="face front">
+      <div class="letter">Merry</div>
+      <svg viewBox="48 15 304 335" aria-label="Golden bells with holly">
+        <defs>
+          <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="5"/>
+            <feDisplacementMap in="SourceGraphic" scale="3"/>
+          </filter>
+          <filter id="wash" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="9"/>
+            <feDisplacementMap in="SourceGraphic" scale="9"/>
+          </filter>
+          <radialGradient id="gold" cx="35%" cy="35%" r="75%">
+            <stop offset="0" stop-color="#ffe7a1"/>
+            <stop offset=".45" stop-color="#f1b844"/>
+            <stop offset="1" stop-color="#b9741c"/>
+          </radialGradient>
+          <radialGradient id="leaf" cx="40%" cy="30%" r="80%">
+            <stop offset="0" stop-color="#8cc46b"/>
+            <stop offset="1" stop-color="#2f6f34"/>
+          </radialGradient>
+          <radialGradient id="berry" cx="35%" cy="35%" r="70%">
+            <stop offset="0" stop-color="#ff7b7b"/>
+            <stop offset="1" stop-color="#a3121f"/>
+          </radialGradient>
+          <path id="hl" d="M0,0 Q-4,-10 -14,-14 Q-10,-22 -22,-32 Q-16,-42 -22,-54 Q-12,-60 -14,-74 Q-6,-80 0,-92 Q6,-80 14,-74 Q12,-60 22,-54 Q16,-42 22,-32 Q10,-22 14,-14 Q4,-10 0,0 Z"/>
+          <g id="bell">
+            <path d="M0,-78 C-34,-78 -46,-44 -48,-4 C-50,28 -62,44 -80,56 L80,56 C62,44 50,28 48,-4 C46,-44 34,-78 0,-78 Z"/>
+            <ellipse cx="0" cy="58" rx="82" ry="13"/>
+          </g>
+        </defs>
+
+        <!-- Holly leaves (behind) -->
+        <g stroke="#1f3b22" stroke-width="2.4" stroke-linejoin="round" fill="url(#leaf)">
+          <g filter="url(#wash)">
+            <use href="#hl" transform="translate(200,118) rotate(-62)"/>
+            <use href="#hl" transform="translate(200,118) rotate(58)"/>
+            <use href="#hl" transform="translate(200,118) rotate(-8) scale(.95)"/>
+          </g>
+          <g fill="none" stroke-width="1.6" filter="url(#ink)">
+            <path d="M200,118 L120,73"/><path d="M200,118 L278,70"/><path d="M200,118 L188,30"/>
+          </g>
+        </g>
+
+        <!-- Bells -->
+        <g stroke="#3a2a12" stroke-width="3" stroke-linejoin="round" filter="url(#ink)">
+          <g transform="translate(148,222) rotate(18)">
+            <circle cx="0" cy="76" r="14" fill="#d79a2c"/>
+            <use href="#bell" fill="url(#gold)"/>
+            <path d="M-46,10 C-20,22 20,22 46,10" fill="none" stroke-width="2"/>
+            <path d="M-48,26 C-20,38 20,38 48,26" fill="none" stroke-width="2"/>
+            <path d="M-22,-56 C-30,-34 -32,-14 -32,6" fill="none" stroke="#fff4c8" stroke-width="5" opacity=".8"/>
+          </g>
+          <g transform="translate(254,226) rotate(-16)">
+            <circle cx="0" cy="76" r="14" fill="#d79a2c"/>
+            <use href="#bell" fill="url(#gold)"/>
+            <path d="M-46,10 C-20,22 20,22 46,10" fill="none" stroke-width="2"/>
+            <path d="M-48,26 C-20,38 20,38 48,26" fill="none" stroke-width="2"/>
+            <path d="M-22,-56 C-30,-34 -32,-14 -32,6" fill="none" stroke="#fff4c8" stroke-width="5" opacity=".8"/>
+          </g>
+        </g>
+
+        <!-- Ribbon bow + berries -->
+        <g stroke="#5c0f17" stroke-width="2.6" stroke-linejoin="round" filter="url(#ink)">
+          <path d="M200,140 C180,112 150,118 160,142 C166,156 186,150 200,140 Z" fill="#d23a48"/>
+          <path d="M200,140 C220,112 250,118 240,142 C234,156 214,150 200,140 Z" fill="#d23a48"/>
+          <path d="M196,146 L176,184 L186,182 L190,192 L202,150 Z" fill="#c22e3c"/>
+          <path d="M204,146 L226,182 L216,181 L213,192 L198,150 Z" fill="#c22e3c"/>
+          <ellipse cx="200" cy="142" rx="10" ry="9" fill="#b3263a"/>
+          <circle cx="226" cy="108" r="9" fill="url(#berry)"/>
+          <circle cx="240" cy="120" r="8" fill="url(#berry)"/>
+          <circle cx="172" cy="104" r="8" fill="url(#berry)"/>
+        </g>
+      </svg>
+      <div class="letter">Christmas</div>
+    </div>
+    <div class="face back-face"></div>
+  </div>
+
+  <!-- SHEET 2: front = message, back = snowman (back of the card) -->
+  <div class="sheet s2">
+    <div class="face inside">
+      <h2>Season's Greetings</h2>
+      <svg class="sprig" viewBox="0 0 110 40" aria-hidden="true">
+        <g stroke="#1f3b22" stroke-width="1.6" fill="#4f9441" stroke-linejoin="round">
+          <path d="M55,22 Q44,10 22,12 Q28,18 24,22 Q32,24 30,30 Q44,28 55,22 Z"/>
+          <path d="M55,22 Q66,10 88,12 Q82,18 86,22 Q78,24 80,30 Q66,28 55,22 Z"/>
+        </g>
+        <g fill="#c4202f" stroke="#5c0f17" stroke-width="1.2">
+          <circle cx="50" cy="22" r="4.5"/><circle cx="60" cy="22" r="4.5"/><circle cx="55" cy="15" r="4.5"/>
+        </g>
+      </svg>
+      <div class="text">
+        <p>wusssuuup dom! it’s been such joy and privilege to hang around you over the past year! thank you for the ML sessions we had after cell :P</p>
+        <p>as this year draws to a close looking back you’ve never failed to bring a unique experience to the cell and heading forward may you continue to find peace and blessings in His presence. wishing you a blessed christmas and a happy new year!</p>
+        <div class="sign">from your wan and only,<br>sherman</div>
+      </div>
+    </div>
+    <div class="face back-face">
+      <svg viewBox="0 0 460 670" preserveAspectRatio="xMidYMid meet" aria-label="Hand-drawn snowman">
+        <defs>
+          <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/>
+            <feDisplacementMap in="SourceGraphic" scale="4"/>
+          </filter>
+        </defs>
+
+        <!-- Snowflakes -->
+        <g stroke="#4b5c9e" stroke-width="2.6" stroke-linecap="round" filter="url(#wobble)">
+          <g id="sf"><path d="M0,-13 L0,13 M-12,-7 L12,7 M-12,7 L12,-7"/></g>
+          <use href="#sf" x="88" y="50"/>
+          <use href="#sf" x="42" y="88" transform="rotate(15 42 88)"/>
+          <use href="#sf" x="30" y="168"/>
+          <use href="#sf" x="54" y="226" transform="rotate(-10 54 226)"/>
+          <use href="#sf" x="40" y="304"/>
+          <use href="#sf" x="54" y="492" transform="rotate(20 54 492)"/>
+          <use href="#sf" x="320" y="88"/>
+          <use href="#sf" x="348" y="134" transform="rotate(-15 348 134)"/>
+          <use href="#sf" x="410" y="122"/>
+          <use href="#sf" x="333" y="198" transform="rotate(10 333 198)"/>
+          <use href="#sf" x="416" y="398" transform="rotate(-20 416 398)"/>
+          <use href="#sf" x="424" y="528"/>
+        </g>
+
+        <g filter="url(#wobble)" stroke="#111" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Arms -->
+          <g fill="none">
+            <path d="M104,414 L14,350"/>
+            <path d="M58,381 L46,410 M36,365 L40,340 M24,357 L8,364"/>
+            <path d="M336,378 L420,236"/>
+            <path d="M392,284 L410,300 M372,318 L390,332 M412,250 L394,226 M418,240 L440,226 M420,236 L446,244"/>
+          </g>
+
+          <!-- Bottom snowball (runs off the card) -->
+          <ellipse cx="218" cy="740" rx="192" ry="210" fill="#fff"/>
+          <!-- Middle snowball -->
+          <ellipse cx="214" cy="480" rx="138" ry="84" fill="#fff"/>
+          <!-- Head -->
+          <ellipse cx="193" cy="276" rx="117" ry="98" fill="#fff"/>
+
+          <!-- Scarf band -->
+          <path d="M96,402 C110,368 200,352 312,366 C330,372 332,398 318,408 C240,398 150,410 104,430 C92,428 90,412 96,402 Z"
+                fill="#2f8a3f"/>
+          <path d="M120,402 C180,384 250,380 312,388 M118,418 C170,402 240,396 312,400" stroke="#1d5e2a" stroke-width="2" fill="none"/>
+          <!-- Scarf tail -->
+          <path d="M238,404 L292,398 L300,512 L250,520 Z" fill="#2f8a3f"/>
+          <path d="M254,410 L262,516 M272,406 L280,514" stroke="#1d5e2a" stroke-width="2" fill="none"/>
+          <path d="M252,520 L248,536 M260,519 L258,536 M268,518 L268,535 M276,517 L278,534 M284,516 L288,533 M292,515 L298,530" fill="none" stroke-width="2.4"/>
+
+          <!-- Hat -->
+          <path d="M120,160 C112,90 150,62 180,62 C220,62 250,92 244,162 Z" fill="#b3143e"/>
+          <path d="M92,186 C84,164 140,146 190,146 C240,146 276,158 268,180 C262,196 210,190 180,192 C140,194 98,202 92,186 Z"
+                fill="#b3143e"/>
+          <circle cx="172" cy="55" r="11" fill="#111"/>
+          <path d="M132,140 L150,92 M148,148 L170,82 M168,150 L192,80 M190,150 L214,86 M212,150 L232,104 M110,184 L122,160 M140,184 L156,156 M176,186 L190,156 M212,184 L226,154 M244,180 L256,160" stroke="#d9466a" stroke-width="1.6" fill="none" opacity=".55"/>
+          <path d="M112,412 L124,388 M150,404 L164,378 M190,396 L204,370 M230,392 L244,368 M270,394 L282,372 M262,440 L268,500 M286,436 L290,496" stroke="#57b466" stroke-width="1.6" fill="none" opacity=".6"/>
+          <path d="M150,88 C162,80 172,80 184,84" stroke="#f3b9c6" stroke-width="2" fill="none" opacity=".7"/>
+
+          <!-- Face -->
+          <circle cx="137" cy="264" r="15" fill="#111"/>
+          <circle cx="226" cy="251" r="17" fill="#111"/>
+          <path d="M162,294 L196,290 L181,338 Z" fill="#c98a2c" stroke-width="3"/>
+
+          <!-- Buttons -->
+          <circle cx="198" cy="476" r="7" fill="#111" stroke="none"/>
+          <circle cx="215" cy="592" r="8" fill="#111" stroke="none"/>
+          <circle cx="225" cy="652" r="7" fill="#111" stroke="none"/>
+        </g>
+        <!-- Coal smile -->
+        <g fill="#111">
+          <circle cx="128" cy="348" r="5"/><circle cx="146" cy="355" r="5"/><circle cx="164" cy="358" r="5"/>
+          <circle cx="182" cy="357" r="5"/><circle cx="201" cy="352" r="5"/><circle cx="219" cy="336" r="5"/>
+          <circle cx="235" cy="323" r="5"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+</div>
+
+<div class="controls">
+  <button id="prev" aria-label="Previous" disabled>‹</button>
+  <span id="indicator">1 of 3</span>
+  <button id="next" aria-label="Next">›</button>
+</div>
+<div class="hint">Swipe or tap the card to turn the page</div>
+
+<script>
+  // Snowfall
+  const snow = document.getElementById('snow');
+  const glyphs = ['❄','❅','❆','•'];
+  for (let i = 0; i < 40; i++) {
+    const f = document.createElement('span');
+    f.className = 'flake';
+    f.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.fontSize = (8 + Math.random() * 14) + 'px';
+    f.style.animationDuration = (7 + Math.random() * 10) + 's';
+    f.style.animationDelay = (-Math.random() * 15) + 's';
+    f.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+    f.style.opacity = 0.4 + Math.random() * 0.6;
+    snow.appendChild(f);
+  }
+
+  // Steps: 0 = closed front, 1 = opened (message), 2 = turned over (snowman)
+  const sheets = [...document.querySelectorAll('.sheet')];
+  const STEPS = sheets.length + 1;
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const indicator = document.getElementById('indicator');
+  const card = document.getElementById('card');
+  let current = 0, busy = false;
+
+  function restack() {
+    sheets.forEach((s, i) => {
+      const f = s.classList.contains('flipped');
+      s.style.zIndex = f ? i + 1 : 10 - i;
+      s.classList.toggle('settled', f);
+    });
+  }
+  restack();
+
+  function go(dir) {
+    const target = current + dir;
+    if (busy || target < 0 || target >= STEPS) return;
+    busy = true;
+    const s = dir > 0 ? sheets[current] : sheets[target];
+    s.classList.remove('settled');
+    s.style.zIndex = 100;
+    s.classList.add('turning');
+    s.classList.toggle('flipped', dir > 0);
+    current = target;
+    indicator.textContent = `${current + 1} of ${STEPS}`;
+    prev.disabled = current === 0;
+    next.disabled = current === STEPS - 1;
+    setTimeout(() => { s.classList.remove('turning'); restack(); busy = false; }, 1000);
+  }
+
+  next.addEventListener('click', () => go(1));
+  prev.addEventListener('click', () => go(-1));
+
+  card.addEventListener('click', e => {
+    const r = card.getBoundingClientRect();
+    go((e.clientX - r.left) / r.width > 0.5 ? 1 : -1);
+  });
+
+  let sx = 0, sy = 0;
+  card.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  card.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+  });
+</script>
+</body>
+</html>
